@@ -1,16 +1,15 @@
 /**
  * Conector do Claude para o Acabou!: um Worker só, sem Durable Object.
  *  - OAuthProvider: o login (OAuth 2.1) e a porta do /mcp;
- *  - createMcpHandler: o servidor MCP sem estado.
+ *  - mcp.ts: o servidor MCP sem estado, escrito à mão (leve, por causa do limite do plano grátis).
  * Sem logs de senha, token, e-mail ou conteúdo da casa.
  */
 import { OAuthError, OAuthProvider, type OAuthHelpers } from '@cloudflare/workers-oauth-provider';
-import { createMcpHandler } from 'agents/mcp/server';
 import { LigacaoVencida } from './erros.ts';
 import type { Banco } from './ferramentas.ts';
 import { buscarCasa, enderecos, gravar, renovar, type Enderecos } from './firebase.ts';
 import { autorizar, ESCOPOS, retornoPermitido } from './login.ts';
-import { criarServidor } from './mcp.ts';
+import { atenderMcp } from './mcp.ts';
 
 export interface Env {
   OAUTH_KV: KVNamespace;
@@ -44,7 +43,7 @@ function criarProvedor(origem: string, desenvolvimento: boolean) {
     async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
       const props = (ctx as ExecutionContext & { props: Props }).props;
       const auth = (ctx as ExecutionContext & { auth: { token: string; scope: string[] } }).auth;
-      return createMcpHandler(() => criarServidor({
+      return atenderMcp(request, {
         banco: bancoDaPessoa(end, props),
         pessoa: { uid: props.uid, email: props.email },
         escopos: auth.scope,
@@ -52,7 +51,7 @@ function criarProvedor(origem: string, desenvolvimento: boolean) {
           const dono = await env.OAUTH_PROVIDER.unwrapToken(auth.token);
           if (dono) await env.OAUTH_PROVIDER.revokeGrant(dono.grantId, dono.userId);
         },
-      }))(request, env, ctx);
+      });
     },
   };
 
