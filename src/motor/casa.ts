@@ -563,6 +563,18 @@ export function lerCasa(dados: unknown): Casa {
   };
 }
 
+/**
+ * De todas as casas em que o e-mail está, qual vale: a que a própria pessoa criou (1º e-mail da lista);
+ * senão a de menor id (sempre a mesma). Usada pelo app e pelo conector do Claude.
+ */
+export function escolherCasa<T extends { id: string; dados: unknown }>(casas: T[], email: string): T | undefined {
+  const dona = (dados: unknown): string => {
+    const m = objeto(dados).membros;
+    return Array.isArray(m) && typeof m[0] === 'string' ? m[0] : '';
+  };
+  return [...casas].sort((a, b) => Number(dona(b.dados) === email) - Number(dona(a.dados) === email) || a.id.localeCompare(b.id))[0];
+}
+
 /** Primeiro nome para mostrar quando a conta não tem nome: "ana.silva@x.com" → "Ana.silva". */
 export function nomeDoEmail(email: string): string {
   const antes = String(email ?? '').split('@')[0] ?? '';

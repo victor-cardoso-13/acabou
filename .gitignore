@@ -11,3 +11,7 @@ WhatsApp Image*
 *.jpeg
 PROMPT-*.md
 prints/
+
+# conector do Claude: estado local do wrangler e variáveis de desenvolvimento
+.wrangler/
+.dev.vars
