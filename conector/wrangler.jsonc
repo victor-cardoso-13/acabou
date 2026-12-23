@@ -9,5 +9,5 @@
   "preview_urls": false,
   // sem guardar logs no painel
   "observability": { "enabled": false },
-  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "PREENCHER_DEPOIS_DO_LOGIN" }]
+  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "f56aeb2de87d4a688faa8969eaeb295e" }]
 }
