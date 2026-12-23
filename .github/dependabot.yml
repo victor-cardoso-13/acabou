@@ -10,6 +10,15 @@ updates:
     groups:
       atualizacoes:
         patterns: ['*']
+  # o conector do Claude (pasta conector/) tem as próprias peças
+  - package-ecosystem: npm
+    directory: /conector
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      atualizacoes:
+        patterns: ['*']
   - package-ecosystem: github-actions
     directory: /
     schedule:

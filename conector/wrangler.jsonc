@@ -1,0 +1,13 @@
+// Cloudflare Workers, plano grátis. Nenhum segredo aqui (o repositório é público): o id do KV pode aparecer.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "acabou",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": true,
+  "preview_urls": false,
+  // sem guardar logs no painel
+  "observability": { "enabled": false },
+  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "PREENCHER_DEPOIS_DO_LOGIN" }]
+}

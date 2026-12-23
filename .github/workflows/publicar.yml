@@ -36,6 +36,14 @@ jobs:
           npm test
           npm run build
 
+      # O conector do Claude só é TESTADO aqui. A publicação dele é feita do Mac (sem chave do Cloudflare no GitHub).
+      - name: Testar o conector
+        working-directory: conector
+        run: |
+          npm ci --ignore-scripts
+          npm test
+          npx tsc --noEmit -p .
+
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: dist

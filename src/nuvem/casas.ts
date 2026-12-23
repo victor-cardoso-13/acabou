@@ -13,7 +13,7 @@ import {
   type Unsubscribe,
 } from 'firebase/firestore';
 import { app, usandoEmulador } from './conta.ts';
-import { gerarCodigoConvite } from '../motor/casa.ts';
+import { escolherCasa, gerarCodigoConvite } from '../motor/casa.ts';
 import { APAGAR, type Casa, type Escritas } from '../motor/tipos.ts';
 
 const banco = initializeFirestore(app, {
@@ -40,16 +40,9 @@ export interface CasaNaNuvem {
 export function observarCasa(email: string, fn: (c: CasaNaNuvem | null) => void, erro: (e: unknown) => void): Unsubscribe {
   const q = query(collection(banco, COLECAO), where('membros', 'array-contains', email));
   return onSnapshot(q, snap => {
-    const casas = snap.docs
-      .map(d => ({ id: d.id, dados: d.data(), pendente: d.metadata.hasPendingWrites, deCache: d.metadata.fromCache }))
-      .sort((a, b) => Number(donaDe(b.dados) === email) - Number(donaDe(a.dados) === email) || a.id.localeCompare(b.id));
-    fn(casas[0] ?? null);
+    const casas = snap.docs.map(d => ({ id: d.id, dados: d.data(), pendente: d.metadata.hasPendingWrites, deCache: d.metadata.fromCache }));
+    fn(escolherCasa(casas, email) ?? null);
   }, erro);
-}
-
-function donaDe(dados: unknown): string {
-  const m = (dados as { membros?: unknown })?.membros;
-  return Array.isArray(m) && typeof m[0] === 'string' ? m[0] : '';
 }
 
 /** Cria a casa. Só pode ser criada com UM membro: quem está criando (a regra confere). */
